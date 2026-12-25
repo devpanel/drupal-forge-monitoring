@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "timestampUtc": "2026-12-25T14:00:11.759Z",
+    "timestampVn": "2026-12-25 21:00 UTC+7",
+    "status": "green",
+    "launchSeconds": 2.68,
+    "deleteSeconds": 3.54,
+    "appUrl": "https://prod-412fa1-916232-jv9d0xqo00hg.drupalforge.app",
+    "appHttpStatus": 200,
+    "summary": "Drupal Forge OK — Launch 2.68s, Delete 3.54s, App hoạt động bình thường",
+    "error": null,
+    "runUrl": "https://github.com/devpanel/drupal-forge-monitoring/actions/runs/51796156576"
+  }
+]
