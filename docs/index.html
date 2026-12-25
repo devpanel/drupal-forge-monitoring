@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drupal Forge Express Launch — Status</title>
+  <meta name="description" content="Live status and history of the Drupal Forge Express Launch health check.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💧</text></svg>">
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #14213d;
+      --muted: #5f6b85;
+      --line: #e4e8f1;
+      --green: #1f9d55;
+      --green-bg: #e6f6ec;
+      --yellow: #c98a00;
+      --yellow-bg: #fff6dd;
+      --red: #d7263d;
+      --red-bg: #fde8eb;
+      --blue: #1d4ed8;
+      --shadow: 0 8px 24px rgba(20, 33, 61, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 18px 60px; }
+    header.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    header.top h1 { font-size: 1.35rem; margin: 0; letter-spacing: -0.02em; }
+    header.top .sub { color: var(--muted); font-size: 0.92rem; }
+    .hero {
+      border-radius: 18px;
+      padding: 26px 28px;
+      color: white;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .hero.green { background: linear-gradient(135deg, #178a4c, #23b26a); }
+    .hero.yellow { background: linear-gradient(135deg, #b77900, #e0a800); }
+    .hero.red { background: linear-gradient(135deg, #b91c32, #e23b52); }
+    .hero.unknown { background: linear-gradient(135deg, #475569, #64748b); }
+    .hero .label { font-size: 0.85rem; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.08em; }
+    .hero h2 { margin: 6px 0 8px; font-size: 2rem; letter-spacing: -0.03em; }
+    .hero p { margin: 0; opacity: 0.95; }
+    .hero .when { text-align: right; font-size: 0.95rem; line-height: 1.5; }
+    .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 18px 0; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); }
+    .kpi .k { color: var(--muted); font-size: 0.82rem; }
+    .kpi .v { font-size: 1.55rem; font-weight: 700; margin-top: 6px; letter-spacing: -0.03em; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 16px; box-shadow: var(--shadow); margin-top: 16px; }
+    .panel h3 { margin: 0 0 12px; font-size: 1.02rem; }
+    .panel .hint { color: var(--muted); font-weight: 400; font-size: 0.85rem; }
+    .bars { display: flex; gap: 4px; align-items: stretch; height: 42px; }
+    .pill { flex: 1; border-radius: 5px; min-width: 4px; position: relative; cursor: default; }
+    .pill.green { background: #22c55e; }
+    .pill.yellow { background: #f5b400; }
+    .pill.red { background: #ef4444; }
+    .pill.empty { background: #e5e7eb; }
+    .legend { display: flex; gap: 14px; color: var(--muted); font-size: 0.82rem; margin-top: 10px; flex-wrap: wrap; }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    .chart-wrap { width: 100%; overflow-x: auto; }
+    svg.chart { width: 100%; height: auto; display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.78rem; text-transform: uppercase; }
+    .badge.green { background: var(--green-bg); color: var(--green); }
+    .badge.yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .badge.red { background: var(--red-bg); color: var(--red); }
+    .notes { color: var(--muted); max-width: 420px; }
+    .notes.err { color: var(--red); }
+    footer { margin-top: 22px; color: var(--muted); font-size: 0.85rem; }
+    .tooltip {
+      position: fixed; z-index: 10; background: #0f172a; color: white; padding: 8px 10px;
+      border-radius: 8px; font-size: 0.8rem; pointer-events: none; display: none; max-width: 280px;
+      box-shadow: 0 8px 20px rgba(0,0,0,.2);
+    }
+    @media (max-width: 860px) {
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .hero .when { text-align: left; }
+      .hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <h1>Drupal Forge Express Launch</h1>
+        <div class="sub">Automated health check · every 30 minutes · GitHub Actions</div>
+      </div>
+      <div class="sub"><a href="https://github.com/devpanel/drupal-forge-monitoring">Repository</a> · <a href="https://www.drupalforge.org/">drupalforge.org</a></div>
+    </header>
+
+    <section id="hero" class="hero unknown">
+      <div>
+        <div class="label">Current status</div>
+        <h2 id="hero-title">Loading…</h2>
+        <p id="hero-summary">Fetching the latest check.</p>
+      </div>
+      <div class="when" id="hero-when"></div>
+    </section>
+
+    <section class="kpis">
+      <div class="kpi"><div class="k">24h uptime</div><div class="v" id="kpi-24h">—</div></div>
+      <div class="kpi"><div class="k">7d uptime</div><div class="v" id="kpi-7d">—</div></div>
+      <div class="kpi"><div class="k">Avg launch</div><div class="v" id="kpi-launch">—</div></div>
+      <div class="kpi"><div class="k">Avg delete</div><div class="v" id="kpi-delete">—</div></div>
+      <div class="kpi"><div class="k">Total checks</div><div class="v" id="kpi-total">—</div></div>
+    </section>
+
+    <section class="panel">
+      <h3>Last 48 checks <span class="hint">oldest → newest</span></h3>
+      <div class="bars" id="bars"></div>
+      <div class="legend">
+        <span><i style="background:#22c55e"></i>Operational (≤ 5s)</span>
+        <span><i style="background:#f5b400"></i>Slow (&gt; 5s and &lt; 10s)</span>
+        <span><i style="background:#ef4444"></i>Incident</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>Launch &amp; delete latency <span class="hint">last 48 checks · dashed lines at 5s and 10s</span></h3>
+      <div class="chart-wrap"><svg class="chart" id="chart" viewBox="0 0 960 320" role="img" aria-label="Latency chart"></svg></div>
+      <div class="legend">
+        <span><i style="background:#2563eb"></i>Launch</span>
+        <span><i style="background:#7c3aed"></i>Delete</span>
+        <span><i style="background:#f5b400"></i>5s yellow threshold</span>
+        <span><i style="background:#ef4444"></i>10s red threshold</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>Recent checks</h3>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Time (UTC+7)</th>
+              <th>Status</th>
+              <th>Launch</th>
+              <th>Delete</th>
+              <th>Notes</th>
+              <th>Run</th>
+            </tr>
+          </thead>
+          <tbody id="rows"><tr><td colspan="6">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Green: all steps succeeded and both timings are ≤ 5s.
+      Yellow: all steps succeeded and at least one timing is &gt; 5s and &lt; 10s.
+      Red: a step failed, or a timing is ≥ 10s.
+      Uptime counts green and yellow checks as up.
+    </footer>
+  </div>
+  <div class="tooltip" id="tip"></div>
+
+  <script>
+    const STATUS_LABEL = { green: 'Operational', yellow: 'Slow Response', red: 'Incident' };
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function fmtSec(v) { return typeof v === 'number' ? v.toFixed(2) + 's' : '—'; }
+    function localTime(iso) {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      return d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    }
+    function uptime(runs) {
+      if (!runs.length) return null;
+      const up = runs.filter((r) => r.status === 'green' || r.status === 'yellow').length;
+      return (up / runs.length) * 100;
+    }
+    function avg(runs, key) {
+      const vals = runs.map((r) => r[key]).filter((v) => typeof v === 'number');
+      if (!vals.length) return null;
+      return vals.reduce((a, b) => a + b, 0) / vals.length;
+    }
+    function pct(v) { return v == null ? '—' : v.toFixed(2) + '%'; }
+
+    function renderHero(latest) {
+      const hero = document.getElementById('hero');
+      if (!latest) {
+        hero.className = 'hero unknown';
+        document.getElementById('hero-title').textContent = 'No checks yet';
+        document.getElementById('hero-summary').textContent = 'The first scheduled run will appear here.';
+        return;
+      }
+      hero.className = 'hero ' + latest.status;
+      document.getElementById('hero-title').textContent = STATUS_LABEL[latest.status] || latest.status;
+      document.getElementById('hero-summary').textContent = latest.summary || '';
+      document.getElementById('hero-when').innerHTML =
+        '<div>Last checked</div><strong>' + esc(latest.timestampVn || '') + '</strong>' +
+        '<div>Your local time: ' + esc(localTime(latest.timestampUtc)) + '</div>';
+    }
+
+    function renderBars(runs) {
+      const el = document.getElementById('bars');
+      const tip = document.getElementById('tip');
+      const last = runs.slice(-48);
+      const pad = Math.max(0, 48 - last.length);
+      el.innerHTML = '';
+      for (let i = 0; i < pad; i++) {
+        const p = document.createElement('div');
+        p.className = 'pill empty';
+        el.appendChild(p);
+      }
+      for (const r of last) {
+        const p = document.createElement('div');
+        p.className = 'pill ' + r.status;
+        p.addEventListener('mousemove', (ev) => {
+          tip.style.display = 'block';
+          tip.style.left = (ev.clientX + 12) + 'px';
+          tip.style.top = (ev.clientY + 12) + 'px';
+          tip.innerHTML = '<strong>' + esc(STATUS_LABEL[r.status] || r.status) + '</strong><br>' +
+            esc(r.timestampVn || '') + '<br>Launch ' + fmtSec(r.launchSeconds) + ' · Delete ' + fmtSec(r.deleteSeconds) +
+            (r.error ? '<br>' + esc(r.error) : '');
+        });
+        p.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+        el.appendChild(p);
+      }
+    }
+
+    function renderChart(runs) {
+      const svg = document.getElementById('chart');
+      const data = runs.slice(-48);
+      const W = 960, H = 320;
+      const pad = { l: 46, r: 18, t: 16, b: 36 };
+      const iw = W - pad.l - pad.r;
+      const ih = H - pad.t - pad.b;
+      const values = data.flatMap((r) => [r.launchSeconds, r.deleteSeconds]).filter((v) => typeof v === 'number');
+      const maxV = Math.max(12, ...values, 10) * 1.08;
+      const x = (i) => pad.l + (data.length <= 1 ? iw / 2 : (i / (data.length - 1)) * iw);
+      const y = (v) => pad.t + ih - (v / maxV) * ih;
+
+      let out = '';
+      for (let t = 0; t <= Math.ceil(maxV); t += 2) {
+        const yy = y(t);
+        out += '<line x1="' + pad.l + '" y1="' + yy + '" x2="' + (W - pad.r) + '" y2="' + yy + '" stroke="#eef1f6"/>';
+        out += '<text x="' + (pad.l - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="12" fill="#64748b">' + t + 's</text>';
+      }
+      const thresh = [[5, '#d99a00'], [10, '#ef4444']];
+      for (const [tv, color] of thresh) {
+        const yy = y(tv);
+        out += '<line x1="' + pad.l + '" y1="' + yy + '" x2="' + (W - pad.r) + '" y2="' + yy + '" stroke="' + color + '" stroke-dasharray="6 5" stroke-width="1.5"/>';
+        out += '<text x="' + (W - pad.r) + '" y="' + (yy - 5) + '" text-anchor="end" font-size="11" fill="' + color + '">' + tv + 's</text>';
+      }
+
+      function series(key, color) {
+        const pts = [];
+        data.forEach((r, i) => {
+          if (typeof r[key] === 'number') pts.push([x(i), y(r[key]), r]);
+        });
+        if (!pts.length) return '';
+        let s = '<polyline fill="none" stroke="' + color + '" stroke-width="2.5" points="' + pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + '"/>';
+        for (const p of pts) {
+          s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.2" fill="' + color + '"><title>' + esc(p[2].timestampVn) + '</title></circle>';
+        }
+        return s;
+      }
+      out += series('launchSeconds', '#2563eb');
+      out += series('deleteSeconds', '#7c3aed');
+
+      if (data.length) {
+        const first = data[0].timestampVn || '';
+        const last = data[data.length - 1].timestampVn || '';
+        out += '<text x="' + pad.l + '" y="' + (H - 10) + '" font-size="12" fill="#64748b">' + esc(first) + '</text>';
+        out += '<text x="' + (W - pad.r) + '" y="' + (H - 10) + '" text-anchor="end" font-size="12" fill="#64748b">' + esc(last) + '</text>';
+      } else {
+        out += '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" fill="#64748b">No data yet</text>';
+      }
+      svg.innerHTML = out;
+    }
+
+    function renderTable(runs) {
+      const body = document.getElementById('rows');
+      const rows = runs.slice(-50).reverse();
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="6">No checks recorded yet.</td></tr>';
+        return;
+      }
+      body.innerHTML = rows.map((r) => {
+        const note = r.error || r.summary || '';
+        const run = r.runUrl ? '<a href="' + esc(r.runUrl) + '">Actions run</a>' : '—';
+        return '<tr>' +
+          '<td>' + esc(r.timestampVn || '') + '</td>' +
+          '<td><span class="badge ' + esc(r.status) + '">' + esc(r.status) + '</span></td>' +
+          '<td>' + fmtSec(r.launchSeconds) + '</td>' +
+          '<td>' + fmtSec(r.deleteSeconds) + '</td>' +
+          '<td class="notes' + (r.error ? ' err' : '') + '">' + esc(note) + '</td>' +
+          '<td>' + run + '</td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    async function load() {
+      const res = await fetch('data/history.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const parsed = await res.json();
+      const runs = (Array.isArray(parsed) ? parsed : parsed.runs || []).slice().sort((a, b) => Date.parse(a.timestampUtc) - Date.parse(b.timestampUtc));
+      const latest = runs[runs.length - 1];
+      renderHero(latest);
+
+      const now = Date.now();
+      const day = runs.filter((r) => now - Date.parse(r.timestampUtc) <= 24 * 3600_000);
+      const week = runs.filter((r) => now - Date.parse(r.timestampUtc) <= 7 * 24 * 3600_000);
+      document.getElementById('kpi-24h').textContent = pct(uptime(day));
+      document.getElementById('kpi-7d').textContent = pct(uptime(week));
+      const al = avg(week.length ? week : runs, 'launchSeconds');
+      const ad = avg(week.length ? week : runs, 'deleteSeconds');
+      document.getElementById('kpi-launch').textContent = al == null ? '—' : al.toFixed(2) + 's';
+      document.getElementById('kpi-delete').textContent = ad == null ? '—' : ad.toFixed(2) + 's';
+      document.getElementById('kpi-total').textContent = String(runs.length);
+
+      renderBars(runs);
+      renderChart(runs);
+      renderTable(runs);
+    }
+
+    load().catch((e) => {
+      document.getElementById('hero-title').textContent = 'Status unavailable';
+      document.getElementById('hero-summary').textContent = 'Could not load history.json (' + e.message + ').';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "drupal-forge-monitoring",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scheduled Playwright health check for Drupal Forge Express Launch, with a GitHub Pages status page.",
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/health-check.mjs",
+    "update-history": "node scripts/update-history.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "playwright": "1.65.2"
+  }
+}

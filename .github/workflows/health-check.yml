@@ -1,0 +1,90 @@
+name: Drupal Forge health check
+
+on:
+  schedule:
+    # Every 30 minutes, at :06 and :36 UTC, in parallel with the Grok Bot routine.
+    - cron: '6,36 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: drupal-forge-health-check
+  cancel-in-progress: false
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run health check
+        id: check
+        continue-on-error: true
+        env:
+          SEND_SLACK: '0'
+        run: node scripts/health-check.mjs
+
+      - name: Append result to history
+        id: history
+        run: node scripts/update-history.mjs
+
+      - name: Commit and push history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/history.json
+          if git diff --cached --quiet; then
+            echo "No history changes to commit."
+            exit 0
+          fi
+          git commit -m "Record health check result: ${{ steps.history.outputs.status }}"
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              echo "History pushed on attempt $attempt."
+              exit 0
+            fi
+            echo "Push attempt $attempt failed; retrying..."
+            git rebase --abort || true
+            sleep $((attempt * 3))
+          done
+          echo "Failed to push history after retries."
+          exit 1
+
+      - name: Upload failure artifacts
+        if: steps.history.outputs.status == 'red' || steps.check.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Send Slack alert on red
+        if: steps.history.outputs.status == 'red'
+        env:
+          SLACK_DF_HEALTHCHECK_WEBHOOK_URL: ${{ secrets.SLACK_DF_HEALTHCHECK_WEBHOOK_URL }}
+        run: node scripts/notify-slack.mjs
+
+      - name: Fail job if red
+        if: steps.history.outputs.status == 'red' || steps.check.outcome == 'failure'
+        run: |
+          echo "Health check status: ${{ steps.history.outputs.status }}"
+          exit 1

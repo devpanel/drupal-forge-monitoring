@@ -1,0 +1,5 @@
+node_modules/
+artifacts/
+*.png
+!docs/**/*.png
+.env
