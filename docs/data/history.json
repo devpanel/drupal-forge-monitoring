@@ -373,5 +373,17 @@
     "error": "Application URL returned HTTP 404",
     "runUrl": "https://github.com/devpanel/drupal-forge-monitoring/actions/runs/53316129640",
     "failedStep": "app"
+  },
+  {
+    "timestampUtc": "2027-01-02T20:15:37.589Z",
+    "timestampVn": "2027-01-03 03:15 UTC+7",
+    "status": "green",
+    "launchSeconds": 3.25,
+    "deleteSeconds": 3.56,
+    "appUrl": "https://prod-412fa1-c042ae-ohkjwkdg6xss.drupalforge.app",
+    "appHttpStatus": 200,
+    "summary": "Drupal Forge OK — Launch 3.25s, Delete 3.56s, App hoạt động bình thường",
+    "error": null,
+    "runUrl": "https://github.com/devpanel/drupal-forge-monitoring/actions/runs/53352131523"
   }
 ]
