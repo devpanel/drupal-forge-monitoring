@@ -360,5 +360,18 @@
     "error": "Application URL returned HTTP 404",
     "runUrl": "https://github.com/devpanel/drupal-forge-monitoring/actions/runs/53267458620",
     "failedStep": "app"
+  },
+  {
+    "timestampUtc": "2027-01-02T15:16:26.347Z",
+    "timestampVn": "2027-01-02 22:16 UTC+7",
+    "status": "red",
+    "launchSeconds": 2.32,
+    "deleteSeconds": null,
+    "appUrl": "https://prod-412fa1-11d142-nqs27tf0vi3w.drupalforge.app",
+    "appHttpStatus": 404,
+    "summary": "Drupal Forge lỗi (app) — Application URL returned HTTP 404 — Launch 2.32s, Delete n/a",
+    "error": "Application URL returned HTTP 404",
+    "runUrl": "https://github.com/devpanel/drupal-forge-monitoring/actions/runs/53316129640",
+    "failedStep": "app"
   }
 ]
